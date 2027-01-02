@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   AlignCenter,
   AlignLeft,
@@ -42,15 +42,16 @@ import {
 import axios from "axios";
 import SpreadsheetGrid from "./SpreadsheetGrid";
 import "./spreadsheet.css";
-import FormulaLibrary from "./FormulaLibrary";
-import ChartGenerator from "./components/ChartGenerator";
-import ImportExport from "./components/ImportExport";
-import OCRImport from "./components/OCRImport";
-import DocumentTable from "./components/DocumentTable";
-import HandwritingImport from "./components/HandwritingImport";
-import VoiceControl from "./components/VoiceControl";
-import ReportGenerator from "./components/ReportGenerator";
 import { recordLocalTask } from "../taskHistory";
+
+const FormulaLibrary = lazy(() => import("./FormulaLibrary"));
+const ChartGenerator = lazy(() => import("./components/ChartGenerator"));
+const ImportExport = lazy(() => import("./components/ImportExport"));
+const OCRImport = lazy(() => import("./components/OCRImport"));
+const DocumentTable = lazy(() => import("./components/DocumentTable"));
+const HandwritingImport = lazy(() => import("./components/HandwritingImport"));
+const VoiceControl = lazy(() => import("./components/VoiceControl"));
+const ReportGenerator = lazy(() => import("./components/ReportGenerator"));
 
 const RIBBON_TABS = ["Home", "Insert", "Data", "Formulas", "Review", "View"];
 
@@ -1900,6 +1901,7 @@ function SpreadsheetStudio() {
                 onCellSelect={handleCellSelect}
               />
 
+              <Suspense fallback={null}>
               {showFormulaLibrary && (
                 <FormulaLibrary
                   selectedCell={selectedCell}
@@ -1961,6 +1963,7 @@ function SpreadsheetStudio() {
                   onClose={() => setShowReportGenerator(false)}
                 />
               )}
+              </Suspense>
             </section>
           </main>
 

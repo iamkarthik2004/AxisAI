@@ -19,7 +19,7 @@ from app.routes.document_table import router as spreadsheet_document_table_route
 from app.routes.handwriting import router as spreadsheet_handwriting_router
 from app.routes.report_export import router as spreadsheet_report_export_router
 from compare.router import router as compare_router
-app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5174', 'http://127.0.0.1:5174'], allow_origin_regex=r'^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$', allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
+app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5190', 'http://127.0.0.1:5190', 'http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5174', 'http://127.0.0.1:5174'], allow_origin_regex=r'^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$', allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
 app.include_router(documents_router)
 app.include_router(presentations_router)
 app.include_router(compare_router)

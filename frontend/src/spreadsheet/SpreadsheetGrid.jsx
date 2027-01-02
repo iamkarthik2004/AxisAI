@@ -60,98 +60,110 @@ function SpreadsheetGrid({ onApiReady, onCellSelect }) {
     const host = containerRef.current;
     if (!host) return;
 
-    const container = document.createElement("div");
-    container.style.width = "100%";
-    container.style.height = "100%";
-    host.appendChild(container);
+    let cancelled = false;
+    let selectionSubscription = null;
+    let univerInstance = null;
+    let container = null;
 
-    const { univer, univerAPI } = createUniver({
-      locale: LocaleType.EN_US,
-      locales: {
-        [LocaleType.EN_US]: mergeLocales(
-          UniverPresetSheetsCoreEnUS
-        ),
-      },
-      theme: axisGreenTheme,
-      presets: [
-        UniverSheetsCorePreset({
-          container,
-          header: false,
-          toolbar: false,
-          formulaBar: false,
-          footer: {
-            sheetBar: true,
-            statisticBar: true,
-            menus: false,
-            zoomSlider: true,
-          },
-        }),
-      ],
-    });
+    const rafId = requestAnimationFrame(() => {
+      if (cancelled) return;
 
-    univerAPI.createWorkbook({
-      name: "Untitled Workbook",
-      sheets: {
-        "sheet-01": {
-          id: "sheet-01",
-          name: "Sheet1",
-          rowCount: 200,
-          columnCount: 26,
-          defaultColumnWidth: 108,
-          defaultRowHeight: 28,
+      container = document.createElement("div");
+      container.style.width = "100%";
+      container.style.height = "100%";
+      host.appendChild(container);
+
+      const { univer, univerAPI } = createUniver({
+        locale: LocaleType.EN_US,
+        locales: {
+          [LocaleType.EN_US]: mergeLocales(
+            UniverPresetSheetsCoreEnUS
+          ),
         },
-      },
-    });
+        theme: axisGreenTheme,
+        presets: [
+          UniverSheetsCorePreset({
+            container,
+            header: false,
+            toolbar: false,
+            formulaBar: false,
+            footer: {
+              sheetBar: true,
+              statisticBar: true,
+              menus: false,
+              zoomSlider: true,
+            },
+          }),
+        ],
+      });
+      univerInstance = univer;
 
-    const readSelectedCell = () => {
-      const activeWorkbook = univerAPI.getActiveWorkbook();
-      const activeSheet = activeWorkbook?.getActiveSheet();
+      univerAPI.createWorkbook({
+        name: "Untitled Workbook",
+        sheets: {
+          "sheet-01": {
+            id: "sheet-01",
+            name: "Sheet1",
+            rowCount: 200,
+            columnCount: 26,
+            defaultColumnWidth: 108,
+            defaultRowHeight: 28,
+          },
+        },
+      });
 
-      if (!activeSheet) return;
+      const readSelectedCell = () => {
+        const activeWorkbook = univerAPI.getActiveWorkbook();
+        const activeSheet = activeWorkbook?.getActiveSheet();
 
-      const selection = activeSheet.getSelection();
-      const currentCell = selection?.getCurrentCell();
+        if (!activeSheet) return;
 
-      if (!currentCell) return;
+        const selection = activeSheet.getSelection();
+        const currentCell = selection?.getCurrentCell();
 
-      const { actualRow, actualColumn } = currentCell;
-      const range = activeSheet.getRange(
-        actualRow,
-        actualColumn
+        if (!currentCell) return;
+
+        const { actualRow, actualColumn } = currentCell;
+        const range = activeSheet.getRange(
+          actualRow,
+          actualColumn
+        );
+
+        let value = range.getValue();
+
+        if (
+          value &&
+          typeof value === "object" &&
+          typeof value.toPlainText === "function"
+        ) {
+          value = value.toPlainText();
+        }
+
+        const formula = range.getFormula();
+
+        cellSelectRef.current?.({
+          address: range.getA1Notation(),
+          value: formula || (value ?? ""),
+        });
+      };
+
+      selectionSubscription = univerAPI.addEvent(
+        univerAPI.Event.SelectionChanged,
+        readSelectedCell
       );
 
-      let value = range.getValue();
+      apiReadyRef.current?.(univerAPI);
 
-      if (
-        value &&
-        typeof value === "object" &&
-        typeof value.toPlainText === "function"
-      ) {
-        value = value.toPlainText();
-      }
-
-      const formula = range.getFormula();
-
-      cellSelectRef.current?.({
-        address: range.getA1Notation(),
-        value: formula || (value ?? ""),
-      });
-    };
-
-    const selectionSubscription = univerAPI.addEvent(
-      univerAPI.Event.SelectionChanged,
-      readSelectedCell
-    );
-
-    apiReadyRef.current?.(univerAPI);
-
-    // Read the initial selection
-    readSelectedCell();
+      // Read the initial selection
+      readSelectedCell();
+    });
 
     return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
       selectionSubscription?.dispose();
-      univer.dispose();
-      container.remove();
+      univerInstance?.dispose();
+      container?.remove();
     };
   }, []);
 

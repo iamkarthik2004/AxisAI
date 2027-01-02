@@ -1,12 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,600;0,700;0,800;1,700;1,800&display=swap');
-
 /* AXIS AI — Presentation AI Studio
  * Strictly scoped to Presentation AI and Presentation Studio.
  * Inherits AXIS AI light/dark theme tokens (--bg, --surface, --text, --muted, --border, --soft, --green, --green-soft).
  */
 
 /* Scoped workspace container overrides (Presentation AI only) */
-.ws-content:has(.presentation-ai-root) {
+.ws-content.ws-tool-presentation {
   width: 100%;
   max-width: 1380px;
   margin: 0 auto;
@@ -14,7 +12,7 @@
   box-sizing: border-box;
 }
 
-.ws-content:has(.presentation-home) {
+.ws-content.ws-tool-presentation:has(.presentation-home) {
   width: 100%;
   max-width: none;
   margin: 0;
@@ -23,15 +21,15 @@
   background: #fafbfa;
 }
 
-.theme-dark .ws-content:has(.presentation-home) {
+.theme-dark .ws-content.ws-tool-presentation:has(.presentation-home) {
   background: var(--bg);
 }
 
-.ws-content:has(.presentation-home) .page-intro {
+.ws-content.ws-tool-presentation:has(.presentation-home) .page-intro {
   display: none;
 }
 
-.ws-content:has(.presentation-studio-editor) {
+.ws-content.ws-tool-presentation:has(.presentation-studio-editor) {
   width: 100%;
   max-width: 100%;
   margin: 0;
@@ -42,8 +40,8 @@
   flex-direction: column;
 }
 
-.ws-content:has(.presentation-studio-editor) .page-intro,
-.ws-content:has(.presentation-studio-editor) .ws-footer {
+.ws-content.ws-tool-presentation:has(.presentation-studio-editor) .page-intro,
+.ws-content.ws-tool-presentation:has(.presentation-studio-editor) .ws-footer {
   display: none;
 }
 
@@ -3018,11 +3016,11 @@
 }
 
 @media (max-width: 760px) {
-  .ws-content:has(.presentation-ai-root) {
+  .ws-content.ws-tool-presentation {
     padding: 20px 16px 24px;
   }
 
-  .ws-content:has(.presentation-studio-editor) {
+  .ws-content.ws-tool-presentation:has(.presentation-studio-editor) {
     height: calc(100vh - 60px);
     padding: 0;
   }
@@ -4599,13 +4597,13 @@
 }
 
 @media (max-width: 1100px) {
-  .ws-content:has(.presentation-home) {
+  .ws-content.ws-tool-presentation:has(.presentation-home) {
     padding: 16px 18px 24px;
   }
 }
 
 @media (max-width: 760px) {
-  .ws-content:has(.presentation-home) {
+  .ws-content.ws-tool-presentation:has(.presentation-home) {
     padding: 14px 14px 22px;
   }
 }

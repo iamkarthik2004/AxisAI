@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   bulkDeletePresentations,
   createBlankPresentation,
@@ -18,9 +18,9 @@ import {
   getLastLocalDraftMeta,
   loadLocalDraft,
 } from './presentationState';
-import GenerationScreen from './components/GenerationScreen';
 import PresentationHome from './components/PresentationHome';
-import PresentationStudio from './components/PresentationStudio';
+const GenerationScreen = lazy(() => import('./components/GenerationScreen'));
+const PresentationStudio = lazy(() => import('./components/PresentationStudio'));
 import './presentation.css';
 
 const DEFAULT_CONFIG = {
@@ -417,27 +417,31 @@ export default function PresentationModule({ initialPrompt = '', initialFiles = 
       )}
 
       {view === 'generating' && (
-        <GenerationScreen
-          prompt={prompt}
-          config={config}
-          files={files}
-          stageStates={stageStates}
-          error={genError}
-          onCancel={handleCancelGeneration}
-          onRetry={handleGenerate}
-          onBack={returnToHome}
-        />
+        <Suspense fallback={<div className="skeleton-list" style={{ padding: '24px 0' }}><i style={{ height: 44, width: '42%' }} /><i style={{ height: 180, marginTop: 22 }} /></div>}>
+          <GenerationScreen
+            prompt={prompt}
+            config={config}
+            files={files}
+            stageStates={stageStates}
+            error={genError}
+            onCancel={handleCancelGeneration}
+            onRetry={handleGenerate}
+            onBack={returnToHome}
+          />
+        </Suspense>
       )}
 
       {view === 'editor' && activePresentation && (
-        <PresentationStudio
-          initialPresentation={activePresentation}
-          onBack={returnToHome}
-          onPresentationSaved={() => {
-            setRecoveryDraft(getLastLocalDraftMeta());
-            loadRecent();
-          }}
-        />
+        <Suspense fallback={<div className="skeleton-list" style={{ padding: '24px 0' }}><i style={{ height: 44, width: '42%' }} /><i style={{ height: 320, marginTop: 22 }} /></div>}>
+          <PresentationStudio
+            initialPresentation={activePresentation}
+            onBack={returnToHome}
+            onPresentationSaved={() => {
+              setRecoveryDraft(getLastLocalDraftMeta());
+              loadRecent();
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );
