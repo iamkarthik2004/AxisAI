@@ -1653,21 +1653,71 @@
   scrollbar-width: thin;
 }
 
+.dc-msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.dc-msg-row.user {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.dc-axis-avatar {
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2e7d57 0%, #1c5c3e 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-shadow: 0 2px 8px rgba(8, 122, 75, 0.22);
+}
+
+.dc-user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #6f947f;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
 .dc-msg-user {
-  align-self: flex-end;
   max-width: 78%;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
   background: var(--dc-mint);
   border: 1px solid var(--dc-mint-border);
   border-radius: 14px 14px 4px 14px;
-  padding: 10px 14px;
+  padding: 9px 14px;
   font-size: 13px;
   color: var(--dc-text);
 }
 
+.dc-msg-user-body {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.dc-msg-user-time {
+  font-size: 10.5px;
+  color: var(--dc-muted);
+  white-space: nowrap;
+  flex: none;
+}
+
 .dc-msg-assistant {
+  flex: 1;
+  min-width: 0;
   background: var(--dc-soft);
   border: 1px solid var(--dc-border);
-  border-radius: 14px 14px 14px 4px;
+  border-radius: 4px 14px 14px 14px;
   padding: 12px 16px;
   font-size: 13px;
   color: var(--dc-text);
@@ -1682,6 +1732,34 @@
   font-weight: 700;
   color: var(--dc-muted);
   margin-bottom: 6px;
+}
+
+.dc-msg-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dc-text);
+  font-size: 12.5px;
+}
+
+.dc-ai-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--dc-mint);
+  border: 1px solid var(--dc-mint-border);
+  color: var(--dc-green);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.dc-msg-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
 }
 
 .dc-markdown {

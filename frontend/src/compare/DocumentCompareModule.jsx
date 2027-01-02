@@ -33,6 +33,7 @@ import {
   ArrowRight,
   PanelLeftClose,
   PanelLeftOpen,
+  User,
 } from 'lucide-react';
 import { compareApi } from './api';
 import './compare.css';
@@ -66,6 +67,32 @@ function formatTime(iso) {
   } catch {
     return '';
   }
+}
+
+function AxisLogoBadge({ size = 34 }) {
+  const iconSize = Math.round(size * 0.56);
+  return (
+    <span
+      className="dc-axis-avatar"
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      <svg
+        width={iconSize}
+        height={iconSize}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      >
+        <line x1="12" y1="2.5" x2="12" y2="21.5" />
+        <line x1="2.5" y1="12" x2="21.5" y2="12" />
+        <line x1="5.3" y1="5.3" x2="18.7" y2="18.7" />
+        <line x1="18.7" y1="5.3" x2="5.3" y2="18.7" />
+      </svg>
+    </span>
+  );
 }
 
 function renderSafeMarkdown(text) {
@@ -1355,7 +1382,7 @@ export default function DocumentCompareModule() {
           <section className="dc-chat-section" aria-label="AXIS AI document assistant">
             <div className="dc-chat-header">
               <div className="dc-chat-title">
-                <Sparkles size={16} color="var(--dc-green)" />
+                <AxisLogoBadge size={26} />
                 <span>Ask AXIS AI about your documents</span>
               </div>
 
@@ -1400,40 +1427,57 @@ export default function DocumentCompareModule() {
 
             {(messages.length > 0 || isSending) && (
               <div className="dc-messages-box">
-                {messages.map((m) => (
-                  <div
-                    key={m.id}
-                    className={m.role === 'user' ? 'dc-msg-user' : 'dc-msg-assistant'}
-                  >
-                    <div className="dc-msg-head">
-                      <span>
-                        {m.role === 'user' ? 'You' : 'AXIS AI'} · {formatTime(m.created_at)}
+                {messages.map((m) =>
+                  m.role === 'user' ? (
+                    <div key={m.id} className="dc-msg-row user">
+                      <span className="dc-user-avatar" aria-hidden="true">
+                        <User size={14} />
                       </span>
-                      {m.role === 'assistant' && (
-                        <button
-                          type="button"
-                          className="dc-icon-btn"
-                          title="Copy response"
-                          onClick={() => handleCopyMessage(m.id, m.content)}
-                        >
-                          {copiedId === m.id ? <Check size={13} color="var(--dc-green)" /> : <Copy size={13} />}
-                        </button>
-                      )}
+                      <div className="dc-msg-user">
+                        <div className="dc-msg-user-body">{m.content}</div>
+                        <span className="dc-msg-user-time">{formatTime(m.created_at)}</span>
+                      </div>
                     </div>
-                    {m.role === 'assistant' ? (
-                      <div
-                        className="dc-markdown"
-                        dangerouslySetInnerHTML={{ __html: renderSafeMarkdown(m.content) }}
-                      />
-                    ) : (
-                      <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{m.content}</div>
-                    )}
-                  </div>
-                ))}
+                  ) : (
+                    <div key={m.id} className="dc-msg-row assistant">
+                      <AxisLogoBadge size={34} />
+                      <div className="dc-msg-assistant">
+                        <div className="dc-msg-head">
+                          <span className="dc-msg-brand">
+                            <strong>AXIS AI</strong>
+                            <span className="dc-ai-tag">AI</span>
+                          </span>
+                          <span className="dc-msg-meta-right">
+                            <span>{formatTime(m.created_at)}</span>
+                            <button
+                              type="button"
+                              className="dc-icon-btn"
+                              title="Copy response"
+                              onClick={() => handleCopyMessage(m.id, m.content)}
+                            >
+                              {copiedId === m.id ? (
+                                <Check size={13} color="var(--dc-green)" />
+                              ) : (
+                                <Copy size={13} />
+                              )}
+                            </button>
+                          </span>
+                        </div>
+                        <div
+                          className="dc-markdown"
+                          dangerouslySetInnerHTML={{ __html: renderSafeMarkdown(m.content) }}
+                        />
+                      </div>
+                    </div>
+                  )
+                )}
                 {isSending && (
-                  <div className="dc-msg-assistant" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Loader2 size={15} className="dc-spin" color="var(--dc-green)" />
-                    <span>Analyzing documents and preparing comparison insights…</span>
+                  <div className="dc-msg-row assistant">
+                    <AxisLogoBadge size={34} />
+                    <div className="dc-msg-assistant" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Loader2 size={15} className="dc-spin" color="var(--dc-green)" />
+                      <span>Analyzing documents and preparing comparison insights…</span>
+                    </div>
                   </div>
                 )}
                 <div ref={chatEndRef} />
